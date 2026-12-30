@@ -6,6 +6,7 @@ on:
       - feat/recruiter-demo-experience
     paths:
       - frontend/package.json
+      - .github/workflows/regenerate-frontend-lockfile.yml
 
 permissions:
   contents: write
@@ -47,6 +48,7 @@ jobs:
           git add package-lock.json
           if ! git diff --cached --quiet; then
             git commit -m "chore(frontend): regenerate and audit dependency lockfile"
+            git pull --rebase origin feat/recruiter-demo-experience
             git push origin feat/recruiter-demo-experience
           else
             echo "Lockfile is already current."
