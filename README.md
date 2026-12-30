@@ -4,7 +4,7 @@
 
 SentinelAI explores how application and security events can be collected, evaluated with deterministic rules, enriched with anomaly signals, and organized into explainable risk scores, alerts, and incidents.
 
-> **Project status:** The implementation is present, but full-stack runtime, integration, security, and end-to-end verification is still in progress. Do not interpret the feature list as a production-readiness claim. See [PROJECT_STATUS.md](PROJECT_STATUS.md).
+> **Project status:** Implementation is present; full-stack runtime, integration, security, and end-to-end verification is still in progress. Do not interpret the feature list as a production-readiness claim. See [PROJECT_STATUS.md](PROJECT_STATUS.md).
 
 ## Explore the project
 
@@ -27,12 +27,12 @@ The platform is designed as analyst decision support. It does not autonomously b
 
 | Component | Technology | Responsibility |
 |---|---|---|
-| Web application | Next.js 14, React, TypeScript, Tailwind CSS | Project overview, demo, authenticated analyst dashboard |
+| Web application | Next.js 16.5.3, React 19.3.1, TypeScript, Tailwind CSS | Project overview, demo, authenticated analyst dashboard |
 | Core API | Java 21, Spring Boot 3, Spring Security, Spring Data JPA | Authentication, event processing, rule evaluation, risk, alerts, incidents |
 | AI service | Python, FastAPI, scikit-learn, Isolation Forest | Anomaly scoring service |
 | Persistence | PostgreSQL 15 | Structured application data |
 | Local infrastructure | Docker Compose | Reproducible multi-service development environment |
-| CI | GitHub Actions | Backend tests, Python source compilation, frontend build, Compose validation and image builds |
+| CI | GitHub Actions | Backend tests, Python source compilation, frontend lint/build, Compose validation and image builds |
 
 ## Key engineering concepts
 
@@ -81,9 +81,11 @@ docker compose down -v
 
 ### Frontend-only development
 
-From `frontend/`:
+Node.js 20.9 or later is required. From `frontend/`:
 ```bash
-npm install
+npm ci --legacy-peer-deps
+npm run lint
+npm run build
 npm run dev
 ```
 
@@ -100,7 +102,7 @@ Open http://localhost:3000. The public overview and synthetic demo can be explor
 
 ## Verification and limitations
 
-- The repository includes automated checks in [GitHub Actions](.github/workflows/ci.yml).
+- Automated checks are defined in [GitHub Actions](.github/workflows/ci.yml).
 - Full runtime and end-to-end verification must be judged from actual CI/local execution results, not from the existence of workflow files.
 - Azure infrastructure files are deployment assets only. No Azure resources are provisioned by this project setup.
 - The public demo uses synthetic browser-side data. It is not connected to real telemetry, customer systems, or the production anomaly model.
