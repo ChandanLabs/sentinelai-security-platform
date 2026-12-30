@@ -32,3 +32,18 @@ For the full application, follow the root README and run Docker Compose with a l
 
 ## Hosting approach
 The public landing/demo can be hosted on a free Next.js-compatible frontend platform. The backend remains local/self-hosted until end-to-end verification and a suitable no-cost hosting option are established. No paid cloud resources or API services are required for the synthetic demo.
+
+## Free frontend publishing (Vercel)
+
+The Next.js frontend can be published independently from the backend so the public overview and synthetic demo remain available without a running API.
+
+1. Sign in to Vercel with the GitHub account that owns the repository.
+2. Import `ChandanLabs/sentinelai-security-platform`.
+3. Set the project Root Directory to `frontend`.
+4. Keep the framework preset as Next.js and use `npm run build` as the build command.
+5. Do not add backend credentials or paid API keys. The public overview and `/demo` route do not require them.
+6. Deploy and verify both the root page and `/demo` route on the generated HTTPS URL.
+
+This deployment publishes only the frontend. The authenticated dashboard requires a reachable backend and is not expected to work against the local-only API URL in the public deployment. Do not configure a public backend URL until the backend has been independently verified and secured for internet exposure.
+
+The Vercel account connection and deployment must be completed by the repository owner; no hosting account was accessed or provisioned as part of this code change.
