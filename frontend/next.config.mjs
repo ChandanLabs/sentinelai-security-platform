@@ -8,6 +8,10 @@ const securityHeaders = [
 
 const nextConfig = {
   output: "standalone",
+  // Keep Turbopack scoped to this app in the monorepo-style repository.
+  turbopack: {
+    root: process.cwd(),
+  },
   async headers() {
     return [{ source: "/(.*)", headers: securityHeaders }];
   },

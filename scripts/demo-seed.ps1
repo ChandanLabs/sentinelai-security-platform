@@ -1,6 +1,7 @@
 param(
     [string]$BaseUrl = "http://localhost:8080",
-    [string]$AdminEmail
+    [string]$AdminEmail,
+    [string]$AdminPassword
 )
 
 $ErrorActionPreference = 'Stop'
@@ -9,6 +10,16 @@ function Read-Required([string]$Prompt) {
     $value = Read-Host $Prompt
     if ([string]::IsNullOrWhiteSpace($value)) { throw "$Prompt is required." }
     return $value
+}
+
+function Read-Secret([string]$Prompt) {
+    $secure = Read-Host $Prompt -AsSecureString
+    $pointer = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+    try {
+        return [Runtime.InteropServices.Marshal]::PtrToStringBSTR($pointer)
+    } finally {
+        [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($pointer)
+    }
 }
 
 function Invoke-Api([string]$Method, [string]$Uri, [object]$Body = $null, [string]$Token = $null) {
@@ -20,13 +31,14 @@ function Invoke-Api([string]$Method, [string]$Uri, [object]$Body = $null, [strin
 }
 
 if (-not $AdminEmail) { $AdminEmail = Read-Required 'Admin email' }
-$adminPassword = Read-Required 'Admin password'
+if (-not $AdminPassword) { $AdminPassword = Read-Secret 'Admin password' }
 
 Write-Host "SentinelAI demo seed - synthetic defensive data only" -ForegroundColor Cyan
 Write-Host "API: $BaseUrl"
 
-$login = Invoke-Api POST "$BaseUrl/api/v1/auth/login" @{ email = $AdminEmail; password = $adminPassword }
+$login = Invoke-Api POST "$BaseUrl/api/v1/auth/login" @{ email = $AdminEmail; password = $AdminPassword }
 $token = $login.accessToken
+if (-not $token) { throw 'Login succeeded without an access token.' }
 
 $asset = Invoke-Api POST "$BaseUrl/api/v1/assets" @{
     name = 'Demo Production Web Server'; hostname = 'demo-web-01'; ipAddress = '10.10.20.15'; environment = 'demo'; active = $true
@@ -89,22 +101,34 @@ $suspicious = @{
     metadata = (@{ failedAttempts = 5; privileged = $true; unusualSource = $true; demo = $true } | ConvertTo-Json -Compress)
 }
 $incidentEvent = Invoke-Api POST "$BaseUrl/api/v1/events" $suspicious $token
-
 Write-Host "Suspicious event created: $($incidentEvent.id)" -ForegroundColor Yellow
+
+$rules = Invoke-Api GET "$BaseUrl/api/v1/detections/rules/event/$($incidentEvent.id)?page=0&size=10" $null $token
+if (-not $rules.content -or $rules.content.Count -lt 1) {
+    throw 'Expected at least one deterministic rule detection for the synthetic critical event.'
+}
+
+$ai = Invoke-Api GET "$BaseUrl/api/v1/detections/ai/event/$($incidentEvent.id)" $null $token
+if ($ai.status -ne 'SCORED' -or $null -eq $ai.anomalyScore) {
+    throw "Expected a completed AI anomaly score; received status '$($ai.status)'."
+}
+
+$risk = Invoke-Api GET "$BaseUrl/api/v1/risk-scores/event/$($incidentEvent.id)" $null $token
+if ($risk.level -ne 'CRITICAL' -or $risk.score -lt 75) {
+    throw "Expected a CRITICAL risk score of at least 75; received $($risk.level) / $($risk.score)."
+}
 
 $alerts = Invoke-Api GET "$BaseUrl/api/v1/alerts?page=0&size=10" $null $token
 $alert = $alerts.content | Where-Object { $_.eventId -eq $incidentEvent.id } | Select-Object -First 1
+if (-not $alert) { throw 'No alert was generated for the synthetic critical event.' }
+if (-not $alert.incidentId) { throw 'The critical alert did not create its expected incident.' }
 
-if ($alert) {
-    Write-Host "Alert created: $($alert.id) risk=$($alert.riskLevel) score=$($alert.riskScore) status=$($alert.status)" -ForegroundColor Yellow
-    if ($alert.incidentId) {
-        Write-Host "Incident auto-created: $($alert.incidentId)" -ForegroundColor Magenta
-    }
-}
-else {
-    Write-Warning 'No alert was found for the suspicious event. Inspect backend logs before the demo.'
-}
+Write-Host "Rule detections: $($rules.content.Count)" -ForegroundColor Green
+Write-Host "AI model: $($ai.modelVersion), anomaly score=$($ai.anomalyScore), status=$($ai.status)" -ForegroundColor Green
+Write-Host "Risk: $($risk.level), score=$($risk.score), AI available=$($risk.aiAvailable)" -ForegroundColor Green
+Write-Host "Alert: $($alert.id), risk=$($alert.riskLevel), status=$($alert.status)" -ForegroundColor Yellow
+Write-Host "Incident auto-created: $($alert.incidentId)" -ForegroundColor Magenta
 
 Write-Host ''
-Write-Host 'Demo seed completed. All generated records are synthetic.' -ForegroundColor Green
+Write-Host 'Demo seed and pipeline assertions completed. All generated records are synthetic.' -ForegroundColor Green
 Write-Host "Dashboard: http://localhost:3000"

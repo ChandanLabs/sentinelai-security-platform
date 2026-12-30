@@ -1,127 +1,139 @@
-# SentinelAI — Final Project Status
-
-**Implementation phases 1–14 are complete. Full runtime verification is intentionally pending.** The authoritative current state is `PROJECT_STATUS.md`, with corrective audit changes in `PRE_FINAL_AUDIT_FIXES.md`.
-
 # SentinelAI
 
-**Intelligent Security Monitoring & Anomaly Detection Platform**
+**Defensive Security Monitoring & Anomaly Detection Platform**
 
-## Project Description
-SentinelAI is a defensive cybersecurity monitoring platform designed to ingest application and security events, process them through deterministic rules and AI-based anomaly detection (Isolation Forest), calculate risk scores, and present alerts via a dark-themed analyst dashboard.
+SentinelAI explores how application and security events can be collected, evaluated with deterministic rules, enriched with anomaly signals, and organized into explainable risk scores, alerts, and incidents.
 
-## Architecture Overview
-- **Frontend:** Next.js (TypeScript, Tailwind CSS, shadcn/ui)
-- **Backend Core:** Spring Boot (Java 21, Spring Security, Data JPA)
-- **AI Service:** FastAPI (Python, scikit-learn)
-- **Database:** PostgreSQL
-- **Infrastructure:** Docker Compose (Local), Azure (Cloud)
+> **Project status:** The multi-service application and synthetic event-to-incident flow now pass automated CI verification. This is a verified project prototype, not a production SOC deployment. See [PROJECT_STATUS.md](PROJECT_STATUS.md).
 
-## Tech Stack
-- React, Next.js, Tailwind CSS
-- Java 21, Spring Boot 3
-- Python 3, FastAPI, Pandas, scikit-learn
-- PostgreSQL 15
-- Docker, Git
+## Explore the project
 
-## Local Setup
-Ensure you have Docker and Docker Compose installed.
+- **Project overview:** Open the frontend at `/` after starting the application.
+- **Interactive walkthrough:** Open `/demo`. It uses synthetic records and runs entirely in the browser; it does not call the backend or ML model.
+- **Architecture and data boundaries:** [Recruiter demo notes](docs/RECRUITER_DEMO.md).
+- **Full-stack walkthrough:** [Demo runbook](DEMO_RUNBOOK.md).
+
+The interactive demo is designed to let a reviewer understand the product workflow without installing the stack. Its example events, rule matches, and risk values are illustrative. They are not live monitoring results or measured ML output.
+
+## Problem and approach
+
+Security teams receive events from multiple sources and need a way to prioritize suspicious activity. SentinelAI's intended workflow is:
+
+`Event ingestion → Deterministic rule detection → AI anomaly scoring → Explainable risk scoring → Alerts → Incidents`
+
+The platform is designed as analyst decision support. It does not autonomously block activity or make final security decisions.
+
+## Architecture
+
+| Component | Technology | Responsibility |
+|---|---|---|
+| Web application | Next.js 16.5.3, React 19.3.1, TypeScript, Tailwind CSS | Project overview, demo, authenticated analyst dashboard |
+| Core API | Java 21, Spring Boot 3, Spring Security, Spring Data JPA | Authentication, event processing, rule evaluation, risk, alerts, incidents |
+| AI service | Python, FastAPI, scikit-learn, Isolation Forest | Anomaly scoring service |
+| Persistence | PostgreSQL 15 | Structured application data |
+| Local infrastructure | Docker Compose | Reproducible multi-service development environment |
+| CI | GitHub Actions | Backend tests, Python source compilation, frontend audit/lint/build, full-stack Compose smoke and integration checks |
+
+## Key engineering concepts
+
+- **Layered backend:** Spring Boot services coordinate ingestion, rule evaluation, AI service calls, risk scoring, and alert/incident workflows.
+- **Explainable risk model:** Deterministic rule/severity signals remain a floor; an AI anomaly signal contributes when available.
+- **Resilience boundary:** The backend AI client has connection/read timeouts and deterministic fallback behaviour when the inference service is unavailable.
+- **Role-based access:** JWT authentication and ADMIN, ANALYST, and VIEWER roles are part of the API design.
+- **Synthetic demo data:** The public walkthrough is isolated from the real API and does not require cloud infrastructure.
+
+## Verified synthetic integration scenario
+
+GitHub Actions starts PostgreSQL, the Java API, the Python AI service, and the Next.js frontend, then exercises the real API pipeline with generated test records. The latest successful run verified:
+
+| Stage | Observed result |
+|---|---|
+| Baseline data | 25 synthetic normal events |
+| Model training | `isolation-forest-v1`, 25 samples |
+| Suspicious activity | 5 failed-login events followed by a critical privilege-escalation event |
+| Deterministic detection | 1 rule match |
+| AI inference | `SCORED` response; anomaly score returned |
+| Risk scoring | `CRITICAL`, 95/100; AI signal available |
+| Response workflow | OPEN alert created and linked incident auto-created |
+
+These values demonstrate that the components are connected and the workflow executes. They are from a single synthetic integration scenario; the anomaly score is not an accuracy metric, and this test is not a benchmark or production validation.
+
+## Run locally
+
+### Prerequisites
+- Docker Desktop with Docker Compose
+- Git
+
+### Start the complete stack
 
 1. Clone the repository.
-2. The environment is pre-configured for local execution in `.env.example`.
-3. Start the application:
+2. Copy the example environment file:
    ```bash
-   docker compose up -d --build
+   cp .env.example .env
    ```
-4. Access endpoints:
-   - Frontend: `http://localhost:3000`
-   - Backend API Health: `http://localhost:8080/api/v1/health`
-   - AI Service Health: `http://localhost:8000/health`
+   On Windows PowerShell:
+   ```powershell
+   Copy-Item .env.example .env
+   ```
+3. Replace the example `DB_PASSWORD` and `JWT_SECRET` with local-only values. Never commit `.env`.
+4. Build and start the services:
+   ```bash
+   docker compose up --build -d
+   ```
+5. Check service health:
+   - Frontend: http://localhost:3000
+   - Backend: http://localhost:8080/api/v1/health
+   - AI service: http://localhost:8000/health
 
-## Project Structure
-- `frontend/` - Next.js UI dashboard
-- `backend/` - Spring Boot API and core business logic
-- `ai-service/` - FastAPI ML anomaly detection
-- `infrastructure/` - Docker and cloud deployment configs
-- `docs/` - Architectural and research documentation
-- `tests/` - System tests
-- `scripts/` - Automation scripts
+To stop the stack:
+```bash
+docker compose down
+```
 
-## Development Phases
-- Phase 9: Foundation (implemented; verification pending)
-- Phase 2: Authentication and RBAC (implemented; verification pending)
-- Phase 3: Core backend (implementation in progress; verification pending)
-- Phase 3: Core backend
-- Phase 4: Event and log ingestion
-- ...
+To remove local database/model volumes as well (destructive):
+```bash
+docker compose down -v
+```
 
-## CURRENT STATUS
-PHASE 7 — RISK SCORING
+### Frontend-only development
 
-Implemented through Phase 7; verification of the full stack remains intentionally pending until the implementation is complete.
+Node.js 20.9 or later is required. From `frontend/`:
+```bash
+npm ci --legacy-peer-deps
+npm audit --audit-level=moderate
+npm run lint
+npm run build
+npm run dev
+```
 
-### Security pipeline
-`Event ingestion -> Rule detection -> AI anomaly detection -> Risk scoring -> Alerts -> Incidents -> Analyst dashboard`
+Open http://localhost:3000. The public overview and synthetic demo can be explored without a backend. The authenticated dashboard requires the backend and a configured account.
 
-### Implemented modules
-1. Foundation and local Docker setup
-2. Authentication + JWT + refresh-token rotation + RBAC
-3. Assets, applications, and event sources
-4. Structured event ingestion
-5. Explainable deterministic security rules
-6. FastAPI Isolation Forest anomaly detection
-7. Explainable 0–100 risk scoring with deterministic fallback when AI is unavailable
+## Repository layout
 
-See `11_AI_AGENT_CONTEXT.md` for the compact continuation guide for AI coding agents.
+- `frontend/` — Next.js application, public overview, synthetic demo, and authenticated dashboard
+- `backend/` — Spring Boot API and domain services
+- `ai-service/` — FastAPI anomaly-scoring service
+- `docs/` — architecture and project notes
+- `scripts/` — local demo helpers
+- `infrastructure/` — deployment assets
 
+## Verification and limitations
 
-## Current Implementation Status
+- Automated checks are defined in [GitHub Actions](.github/workflows/ci.yml).
+- CI builds and starts the full Compose stack, checks the public frontend routes and service health endpoints, then verifies the synthetic event-to-incident flow.
+- The frontend dependency audit reports zero vulnerabilities on the committed lockfile at the time of verification.
+- Azure infrastructure files are deployment assets only. No Azure resources are provisioned by this project setup.
+- The public demo uses synthetic browser-side data. It is not connected to real telemetry, customer systems, or the production anomaly model.
+- No performance, accuracy, false-positive, or production monitoring claims are made.
 
-Phases 1–8 are implemented. Verification is intentionally pending until the complete application is assembled.
+## Security
 
-### Security Pipeline
-`Event ingestion -> Rule detection -> AI anomaly detection -> Risk scoring -> Alert generation -> Incident management -> Dashboard`
+This is a defensive learning/project platform. Use synthetic data only. Do not ingest real customer logs, credentials, personal data, or production security events into an unverified deployment. Configure strong local secrets and restrict network exposure when running the full stack.
 
-### Phase 8 — Alerts and Incident Management
-HIGH and CRITICAL risk events can generate persistent alerts. CRITICAL alerts are automatically escalated into incidents. Analysts can acknowledge/resolve alerts and move incidents through investigation, resolution, and closure.
+## Further documentation
 
-For AI-agent continuation, read `00_PROJECT_MEMORY.md`, `11_AI_AGENT_CONTEXT.md`, `07_ROADMAP.md`, and the current phase report before inspecting source code.
-
-
-### Current implementation
-Phases 1–9 are implemented. Final verification remains intentionally pending. Phase 9 provides the Next.js security operations dashboard with JWT authentication, live events/alerts/incidents views, KPIs, and security visualizations. See `11_AI_AGENT_CONTEXT.md` and `PHASE_9_IMPLEMENTATION.md` before continuing.
-
-## Phase 10 continuation state
-- Phase 10 security hardening and test scaffolding has been implemented.
-- Full verification is intentionally pending until the complete project is implemented.
-- Do not start deployment/CI/CD work before Phase 10 is reviewed and the project reaches the final verification pass.
-- Continue using `11_AI_AGENT_CONTEXT.md` and the current phase report as the compact handoff context.
-
-
-## Docker and CI/CD
-
-SentinelAI can be started locally with Docker Compose. Copy `.env.example` to `.env`, replace local credentials/secrets, then run `docker compose up --build`. Services: PostgreSQL (5432), AI service (8000), backend (8080), and frontend (3000).
-
-GitHub Actions is defined in `.github/workflows/ci.yml` and validates backend tests, AI source compilation, frontend build, Compose configuration, and Docker image builds.
-
-**Project verification status:** implementation through Phase 11 is complete; final end-to-end verification is intentionally pending until all implementation phases are complete.
-
-## Phase 12 — Azure Deployment
-Azure deployment infrastructure is implemented under `infrastructure/azure/` using Bicep. The target uses Azure Container Apps for the frontend, backend, and AI service, Azure Database for PostgreSQL Flexible Server, Azure Container Registry, and Log Analytics. Deployment is intentionally staged because the frontend needs the deployed backend URL at build time.
-
-**Cloud provisioning and verification are pending.** Do not provision Azure resources until the final local verification pass or explicit approval.
-
-See `infrastructure/azure/AZURE_DEPLOYMENT.md` and `PHASE_12_IMPLEMENTATION.md` for the compact handoff.
-
-
-## Final Demo
-See `DEMO_RUNBOOK.md` for the end-to-end demonstration and `scripts/demo-seed.ps1` for synthetic demo data.
-
-## College Submission Package
-Phase 14 documentation assets are included in `FINAL_REPORT_GUIDE.md`, `PPT_OUTLINE.md`, `VIVA_QA.md`, `REQUIREMENTS_TRACEABILITY.md`, `RESULTS_TEMPLATE.md`, and `FINAL_SUBMISSION_CHECKLIST.md`.
-
-## Final Verification Status
-Phases 1–14 are implemented. Full runtime/build/integration/security/Docker/end-to-end verification remains intentionally pending and must be recorded from actual execution. No unsupported performance or ML results should be claimed.
-
-
-## Pre-Final Audit Update
-The pre-final independent audit has been addressed. Corrective changes are tracked in `PRE_FINAL_AUDIT_FIXES.md`. Full runtime verification remains pending and must be performed before claiming production/demo readiness.
+- [Current implementation status](PROJECT_STATUS.md)
+- [Pre-final audit notes](PRE_FINAL_AUDIT_FIXES.md)
+- [Synthetic full-stack demo runbook](DEMO_RUNBOOK.md)
+- [Recruiter demo scope and data boundary](docs/RECRUITER_DEMO.md)
+- [Security requirements](06_SECURITY.md)

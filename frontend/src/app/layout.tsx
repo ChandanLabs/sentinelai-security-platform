@@ -5,8 +5,8 @@ import "./globals.css";
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "SentinelAI",
-  description: "Intelligent Security Monitoring & Anomaly Detection Platform",
+  title: "SentinelAI — Security Monitoring & Anomaly Detection",
+  description: "A defensive security monitoring project combining deterministic detection rules, anomaly analysis, explainable risk scoring, alerts, and incident workflows.",
 };
 
 export default function RootLayout({
