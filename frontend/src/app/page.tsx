@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Activity, ArrowRight, ArrowUpRight, Bell, BrainCircuit, Check, ChevronRight, Database, Github, LockKeyhole, Radar, Shield, ShieldCheck, Siren, Sparkles, Terminal, Zap } from "lucide-react";
+import { Activity, ArrowRight, ArrowUpRight, Bell, BrainCircuit, Check, ChevronRight, Database, Github, LockKeyhole, Radar, Shield, ShieldCheck, Siren, Sparkles, Terminal, Zap, type LucideIcon } from "lucide-react";
 
 const stages = [
   ["01","Ingest","Normalize application and infrastructure events.",Database],
@@ -18,7 +18,7 @@ const features = [
   [LockKeyhole,"Human in the loop","SentinelAI supports security decisions. It does not autonomously block activity."],
 ] as const;
 
-function RenderIcon({icon: Icon}: {icon: any}) { return <Icon size={18} className="text-indigo-300"/>; }
+function RenderIcon({icon: Icon}: {icon: LucideIcon}) { return <Icon size={18} className="text-indigo-300"/>; }
 
 function DashboardPreview() {
   const bars = [25,38,31,51,43,66,49,77,59,70,47,87,62,73,54,91,68,79,58,84,63,72,48,66];
