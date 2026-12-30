@@ -12,6 +12,16 @@ function Read-Required([string]$Prompt) {
     return $value
 }
 
+function Read-Secret([string]$Prompt) {
+    $secure = Read-Host $Prompt -AsSecureString
+    $pointer = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+    try {
+        return [Runtime.InteropServices.Marshal]::PtrToStringBSTR($pointer)
+    } finally {
+        [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($pointer)
+    }
+}
+
 function Invoke-Api([string]$Method, [string]$Uri, [object]$Body = $null, [string]$Token = $null) {
     $headers = @{}
     if ($Token) { $headers.Authorization = "Bearer $Token" }
@@ -21,7 +31,7 @@ function Invoke-Api([string]$Method, [string]$Uri, [object]$Body = $null, [strin
 }
 
 if (-not $AdminEmail) { $AdminEmail = Read-Required 'Admin email' }
-if (-not $AdminPassword) { $AdminPassword = Read-Required 'Admin password' }
+if (-not $AdminPassword) { $AdminPassword = Read-Secret 'Admin password' }
 
 Write-Host "SentinelAI demo seed - synthetic defensive data only" -ForegroundColor Cyan
 Write-Host "API: $BaseUrl"
