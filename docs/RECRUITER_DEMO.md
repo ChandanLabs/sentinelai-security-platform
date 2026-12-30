@@ -35,7 +35,7 @@ The public landing/demo can be hosted on a free Next.js-compatible frontend plat
 
 ## Free frontend publishing (Vercel)
 
-The Next.js frontend can be published independently from the backend so the public overview and synthetic demo remain available without a running API.
+The Next.js frontend can be published independently from the backend so the public overview and synthetic demo remain available without a running API. **Complete the frontend dependency security remediation in [issue #2](https://github.com/ChandanLabs/sentinelai-security-platform/issues/2) before making the site publicly accessible.** The current CI install reported 14 npm vulnerabilities and flagged the pinned Next.js version.
 
 1. Sign in to Vercel with the GitHub account that owns the repository.
 2. Import `ChandanLabs/sentinelai-security-platform`.
