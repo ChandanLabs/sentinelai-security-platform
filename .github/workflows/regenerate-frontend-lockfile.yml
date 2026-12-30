@@ -1,0 +1,49 @@
+name: Regenerate frontend lockfile
+
+on:
+  push:
+    branches:
+      - feat/recruiter-demo-experience
+    paths:
+      - frontend/package.json
+
+permissions:
+  contents: write
+
+jobs:
+  lockfile-and-audit:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feat/recruiter-demo-experience
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Regenerate lockfile
+        run: npm install --package-lock-only --legacy-peer-deps
+      - name: Install exact locked dependencies
+        run: npm ci --legacy-peer-deps
+      - name: Build frontend
+        run: npm run build
+      - name: Report dependency audit
+        run: |
+          npm audit --json > /tmp/npm-audit.json || true
+          node -e 'const a=require("/tmp/npm-audit.json"); console.log("Vulnerability summary:", JSON.stringify(a.metadata?.vulnerabilities ?? {}, null, 2)); for (const [name, item] of Object.entries(a.vulnerabilities ?? {})) console.log(name + ": " + item.severity + " (direct: " + item.isDirect + ") — " + (item.fixAvailable ? "fix available" : "no automatic fix"))'
+      - name: Commit regenerated lockfile
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package-lock.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(frontend): regenerate lockfile for patched Next.js"
+            git push origin feat/recruiter-demo-experience
+          else
+            echo "Lockfile is already current."
+          fi
