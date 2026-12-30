@@ -4,7 +4,7 @@
 
 SentinelAI explores how application and security events can be collected, evaluated with deterministic rules, enriched with anomaly signals, and organized into explainable risk scores, alerts, and incidents.
 
-> **Project status:** Implementation is present; full-stack runtime, integration, security, and end-to-end verification is still in progress. Do not interpret the feature list as a production-readiness claim. See [PROJECT_STATUS.md](PROJECT_STATUS.md).
+> **Project status:** The multi-service application and synthetic event-to-incident flow now pass automated CI verification. This is a verified project prototype, not a production SOC deployment. See [PROJECT_STATUS.md](PROJECT_STATUS.md).
 
 ## Explore the project
 
@@ -32,7 +32,7 @@ The platform is designed as analyst decision support. It does not autonomously b
 | AI service | Python, FastAPI, scikit-learn, Isolation Forest | Anomaly scoring service |
 | Persistence | PostgreSQL 15 | Structured application data |
 | Local infrastructure | Docker Compose | Reproducible multi-service development environment |
-| CI | GitHub Actions | Backend tests, Python source compilation, frontend lint/build, Compose validation and image builds |
+| CI | GitHub Actions | Backend tests, Python source compilation, frontend audit/lint/build, full-stack Compose smoke and integration checks |
 
 ## Key engineering concepts
 
@@ -41,6 +41,22 @@ The platform is designed as analyst decision support. It does not autonomously b
 - **Resilience boundary:** The backend AI client has connection/read timeouts and deterministic fallback behaviour when the inference service is unavailable.
 - **Role-based access:** JWT authentication and ADMIN, ANALYST, and VIEWER roles are part of the API design.
 - **Synthetic demo data:** The public walkthrough is isolated from the real API and does not require cloud infrastructure.
+
+## Verified synthetic integration scenario
+
+GitHub Actions starts PostgreSQL, the Java API, the Python AI service, and the Next.js frontend, then exercises the real API pipeline with generated test records. The latest successful run verified:
+
+| Stage | Observed result |
+|---|---|
+| Baseline data | 25 synthetic normal events |
+| Model training | `isolation-forest-v1`, 25 samples |
+| Suspicious activity | 5 failed-login events followed by a critical privilege-escalation event |
+| Deterministic detection | 1 rule match |
+| AI inference | `SCORED` response; anomaly score returned |
+| Risk scoring | `CRITICAL`, 95/100; AI signal available |
+| Response workflow | OPEN alert created and linked incident auto-created |
+
+These values demonstrate that the components are connected and the workflow executes. They are from a single synthetic integration scenario; the anomaly score is not an accuracy metric, and this test is not a benchmark or production validation.
 
 ## Run locally
 
@@ -84,6 +100,7 @@ docker compose down -v
 Node.js 20.9 or later is required. From `frontend/`:
 ```bash
 npm ci --legacy-peer-deps
+npm audit --audit-level=moderate
 npm run lint
 npm run build
 npm run dev
@@ -103,7 +120,8 @@ Open http://localhost:3000. The public overview and synthetic demo can be explor
 ## Verification and limitations
 
 - Automated checks are defined in [GitHub Actions](.github/workflows/ci.yml).
-- Full runtime and end-to-end verification must be judged from actual CI/local execution results, not from the existence of workflow files.
+- CI builds and starts the full Compose stack, checks the public frontend routes and service health endpoints, then verifies the synthetic event-to-incident flow.
+- The frontend dependency audit reports zero vulnerabilities on the committed lockfile at the time of verification.
 - Azure infrastructure files are deployment assets only. No Azure resources are provisioned by this project setup.
 - The public demo uses synthetic browser-side data. It is not connected to real telemetry, customer systems, or the production anomaly model.
 - No performance, accuracy, false-positive, or production monitoring claims are made.
