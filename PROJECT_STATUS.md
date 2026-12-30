@@ -29,3 +29,17 @@ For a new AI-agent session, read:
 5. The current phase report only
 
 Then inspect only source files relevant to the requested phase.
+
+
+## Recruiter-facing experience update
+
+- Public project overview route (`/`) added to explain the problem, architecture, detection pipeline, and engineering boundaries.
+- Interactive walkthrough route (`/demo`) added with browser-local synthetic events, severity filtering, event inspection, risk explanations, sample scenario insertion, and reset.
+- Existing authenticated routes (`/login`, `/dashboard`) retained for local full-stack use.
+- Demo data is synthetic and is not connected to Spring Boot, FastAPI, PostgreSQL, or external systems.
+- README rewritten to give reviewers a clear entry point and accurate setup/verification caveats.
+- CI Compose validation now writes temporary CI-only environment values before validating/building services.
+
+## Verification status after this update
+
+The code changes have been committed to the feature branch. They have not yet been confirmed by a successful frontend build, GitHub Actions run, Docker image build, browser review, or full-stack execution. These checks remain required before calling the new experience verified.
