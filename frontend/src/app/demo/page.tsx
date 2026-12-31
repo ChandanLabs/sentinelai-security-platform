@@ -43,7 +43,7 @@ const SESSION_KEY="sentinelai-demo-session-v1";
 type DemoSession={scenario:ScenarioKey;events:DemoEvent[];selected:string;filter:string;generated:number;caseStates:Record<string,string>;caseNotes:Record<string,string>;caseHistory:Record<string,string[]>};
 function readDemoSession():Partial<DemoSession>|null{if(typeof window==="undefined")return null;try{const raw=window.sessionStorage.getItem(SESSION_KEY);return raw?JSON.parse(raw) as Partial<DemoSession>:null;}catch{return null;}}
 const activityOptions:Record<ScenarioKey,{title:string;detail:string}[]>={
- banking:[{title:"Sign in with a trusted device",detail:"Create a normal authentication event."},{title:"Attempt an invalid password",detail:"Generate a failed-login signal for review."},{title:"Request a privileged account change",detail:"Simulate a high-impact identity action."}],
+ banking:[{title:"Sign in with a trusted device",detail:"Create a normal authentication event."},{title:"Attempt an invalid password",detail:"Generate a failed-login signal for review."},{title:"Repeat failed sign-in attempts",detail:"Generate a critical authentication burst for investigation."}],
  cloud:[{title:"Run a service health check",detail:"Create a routine service request."},{title:"Burst API requests",detail:"Simulate unusual request velocity."},{title:"Call a privileged cloud API",detail:"Generate a suspicious service-identity action."}],
  enterprise:[{title:"Sign in from a known device",detail:"Create a normal employee session."},{title:"Open a restricted resource",detail:"Simulate an access-policy violation."},{title:"Grant an administrator role",detail:"Generate a privileged identity change."}]
 };
