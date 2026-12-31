@@ -24,8 +24,20 @@ At minimum, the platform will implement:
 - Centralized JSON authentication/authorization errors
 - Authentication audit events for registration, login, refresh, and logout
 
+## Implemented service-boundary hardening
+- `/predict` and `/train` require a shared service credential checked with constant-time comparison; missing configuration fails closed.
+- Docker Compose binds the AI service's diagnostic host port to `127.0.0.1`; backend-to-AI traffic uses the private Compose network.
+- Azure Container Apps configuration keeps AI ingress internal and injects the service credential through managed secrets.
+- FastAPI is upgraded to a release beyond the fixed version for GHSA-f96h-pmfr-66vw / CVE-2024-47874 and GHSA-f56c-v883-vx8r / CVE-2026-155328.
+- CI runs a Python dependency audit in addition to the existing frontend npm audit.
+
 ## Remaining Security Hardening
-- Rate limiting, production CORS policy, HTTPS, dependency vulnerability scanning, and broader audit coverage remain planned for later phases.
+- API rate limiting and login brute-force controls.
+- Production CORS allowlist validation and HTTPS enforcement at the deployment ingress.
+- Maven dependency vulnerability scanning and broader audit-log coverage.
+- A full production threat model, penetration test, and deployment review.
+
+These are release gates for internet-facing deployment. A clean dependency scan does not by itself establish production security.
 
 
 ## Pre-Final Audit Update
