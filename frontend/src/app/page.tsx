@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import DemoWalkthrough from "@/components/demo-walkthrough";
 import { Activity, ArrowRight, ArrowUpRight, Bell, BrainCircuit, Check, ChevronRight, Database, Github, LockKeyhole, Radar, Shield, ShieldCheck, Siren, Sparkles, Terminal, Zap, type LucideIcon } from "lucide-react";
 
 const stages = [
@@ -58,6 +59,7 @@ export default function Home() {
         <div className="mt-9 flex flex-wrap gap-x-5 gap-y-3 text-[10px] text-slate-500"><span className="inline-flex items-center gap-1.5"><Check size={12} className="text-emerald-400"/> Explainable risk scoring</span><span className="inline-flex items-center gap-1.5"><Check size={12} className="text-emerald-400"/> Hybrid detection</span><span className="inline-flex items-center gap-1.5"><Check size={12} className="text-emerald-400"/> Human in the loop</span></div>
       </div><DashboardPreview/>
     </section>
+    <DemoWalkthrough />
     <section className="relative z-10 border-y border-white/[.06] bg-white/[.018]"><div className="mx-auto grid max-w-7xl grid-cols-2 gap-6 px-5 py-7 sm:grid-cols-4 lg:px-10">{[["JAVA 21","Core API"],["PYTHON","Anomaly service"],["POSTGRESQL","Persistence"],["DOCKER + CI","Reproducible stack"]].map(x=><div key={x[0]} className="border-l border-indigo-400/30 pl-4"><div className="text-xs font-semibold tracking-wide text-slate-200">{x[0]}</div><div className="mt-1 text-[10px] text-slate-500">{x[1]}</div></div>)}</div></section>
     <section id="platform" className="relative z-10 mx-auto max-w-7xl px-5 py-24 lg:px-10"><div className="max-w-2xl"><div className="text-[10px] font-semibold uppercase tracking-[.24em] text-indigo-300">Platform capabilities</div><h2 className="mt-4 text-3xl font-semibold tracking-tight sm:text-4xl">A clearer path from noisy events to analyst action.</h2><p className="mt-4 text-sm leading-7 text-slate-400">Understand why an event matters, what evidence contributed to its priority, and what an analyst should inspect next.</p></div>
       <div className="mt-12 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{features.map((f,i)=><article key={f[1]} className="group rounded-xl border border-white/[.08] bg-[#0c1422] p-5 transition duration-300 hover:-translate-y-1 hover:border-indigo-300/30 hover:bg-[#101a2c]"><div className="flex items-center justify-between"><span className="grid h-10 w-10 place-items-center rounded-xl border border-indigo-300/15 bg-indigo-400/10 text-indigo-300"><RenderIcon icon={f[0]}/></span><span className="font-mono text-[10px] text-slate-700">0{i+1}</span></div><h3 className="mt-6 text-sm font-semibold">{f[1]}</h3><p className="mt-3 text-xs leading-6 text-slate-500">{f[2]}</p><div className="mt-5 h-px w-8 bg-indigo-400/50 transition-all duration-300 group-hover:w-16"/></article>)}</div>
