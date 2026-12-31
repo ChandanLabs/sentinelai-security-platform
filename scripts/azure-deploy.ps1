@@ -65,7 +65,7 @@ az deployment group create `
   --resource-group $ResourceGroup `
   --name "$DeploymentName-frontend" `
   --template-file $Template `
-  --parameters location=$Location nameSuffix=$Suffix postgresAdminPassword=$env:SENTINEL_POSTGRES_PASSWORD jwtSecret=$env:SENTINEL_JWT_SECRET backendImage=$BackendImage aiImage=$AiImage frontendImage=$FrontendImage frontendOrigin='https://placeholder.invalid' | Out-Null
+  --parameters location=$Location nameSuffix=$Suffix postgresAdminPassword=$env:SENTINEL_POSTGRES_PASSWORD jwtSecret=$env:SENTINEL_JWT_SECRET aiServiceApiKey=$env:SENTINEL_AI_SHARED_SECRET backendImage=$BackendImage aiImage=$AiImage frontendImage=$FrontendImage frontendOrigin='https://placeholder.invalid' | Out-Null
 
 $FrontendOrigin = az deployment group show --resource-group $ResourceGroup --name "$DeploymentName-frontend" --query properties.outputs.frontendUrl.value -o tsv
 Write-Host "Frontend URL: $FrontendOrigin"
@@ -75,7 +75,7 @@ az deployment group create `
   --resource-group $ResourceGroup `
   --name "$DeploymentName-final" `
   --template-file $Template `
-  --parameters location=$Location nameSuffix=$Suffix postgresAdminPassword=$env:SENTINEL_POSTGRES_PASSWORD jwtSecret=$env:SENTINEL_JWT_SECRET backendImage=$BackendImage aiImage=$AiImage frontendImage=$FrontendImage frontendOrigin=$FrontendOrigin | Out-Null
+  --parameters location=$Location nameSuffix=$Suffix postgresAdminPassword=$env:SENTINEL_POSTGRES_PASSWORD jwtSecret=$env:SENTINEL_JWT_SECRET aiServiceApiKey=$env:SENTINEL_AI_SHARED_SECRET backendImage=$BackendImage aiImage=$AiImage frontendImage=$FrontendImage frontendOrigin=$FrontendOrigin | Out-Null
 
 Write-Host ''
 Write-Host 'SentinelAI Azure deployment resources are ready.'
