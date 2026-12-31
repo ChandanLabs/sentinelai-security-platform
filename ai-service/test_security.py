@@ -18,8 +18,11 @@ class ServiceAuthenticationTests(unittest.TestCase):
                 main.require_service_key(None)
             with self.assertRaises(HTTPException) as invalid:
                 main.require_service_key("wrong-key")
+            with self.assertRaises(HTTPException) as unicode_header:
+                main.require_service_key("é" * 40)
         self.assertEqual(missing.exception.status_code, 401)
         self.assertEqual(invalid.exception.status_code, 401)
+        self.assertEqual(unicode_header.exception.status_code, 401)
 
     def test_valid_key_is_accepted(self):
         key = "sentinel-test-service-key-0123456789"
