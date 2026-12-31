@@ -39,7 +39,7 @@ Phase 12 creates the deployment assets only. Do not provision Azure resources un
 2. Sign in with `az login`.
 3. Select the intended subscription.
 4. Create and push backend + AI images to ACR.
-5. Set `SENTINEL_POSTGRES_PASSWORD` and `SENTINEL_JWT_SECRET` only in the current shell/secret store.
+5. Set `SENTINEL_POSTGRES_PASSWORD`, `SENTINEL_JWT_SECRET`, and `SENTINEL_AI_SHARED_SECRET` (at least 32 random characters) only in the current shell/secret store.
 6. Run `scripts/azure-validate.ps1` first; this performs local Bicep validation and does not provision resources.
 7. Run `scripts/azure-deploy.ps1`. The script creates/reuses the Basic ACR, builds/pushes backend and AI images, deploys the backend/AI/database, obtains the backend URL, builds/pushes the frontend with the correct `NEXT_PUBLIC_API_URL`, deploys the frontend, and applies the exact frontend origin to backend CORS.
 8. Run final smoke/security checks before calling the cloud deployment verified.
@@ -52,12 +52,13 @@ Never commit:
 
 - PostgreSQL passwords
 - JWT secrets
+- Backend-to-AI shared service credential
 - Azure access tokens
 - Service principal secrets
 - Registry credentials
 - `.env` files
 
-The deployment script expects `SENTINEL_POSTGRES_PASSWORD` and `SENTINEL_JWT_SECRET` to exist only in the current shell/secret store.
+The deployment script expects `SENTINEL_POSTGRES_PASSWORD`, `SENTINEL_JWT_SECRET`, and `SENTINEL_AI_SHARED_SECRET` to exist only in the current shell/secret store. The AI credential is injected into both Container Apps as a managed secret; the AI service ingress remains internal.
 
 For CI/CD later, prefer GitHub Actions OIDC with Azure rather than storing a long-lived Azure client secret. Do not add OIDC credentials until the deployment workflow is explicitly enabled.
 

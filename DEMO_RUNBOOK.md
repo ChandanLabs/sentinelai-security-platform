@@ -12,7 +12,7 @@ From the repository root, create a local environment file and set local-only sec
 Copy-Item .env.example .env
 ```
 
-Edit `.env` and replace `DB_PASSWORD` and `JWT_SECRET`. Do not commit `.env`.
+Edit `.env` and replace `DB_PASSWORD`, `JWT_SECRET`, and `AI_SERVICE_API_KEY` with strong local-only values. Use at least 32 random characters for `AI_SERVICE_API_KEY`. Do not commit `.env`.
 
 Start the complete stack:
 

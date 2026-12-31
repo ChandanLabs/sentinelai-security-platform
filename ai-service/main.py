@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import hashlib
+import hmac
 import ipaddress
 import os
 from datetime import datetime
@@ -9,13 +10,23 @@ from typing import Any
 
 import joblib
 import numpy as np
-from fastapi import FastAPI, HTTPException
+from fastapi import Depends, FastAPI, Header, HTTPException
 from pydantic import BaseModel, Field
 from sklearn.ensemble import IsolationForest
 
 APP_VERSION = "1.0.0"
 MODEL_VERSION = "isolation-forest-v1"
 MODEL_PATH = Path(os.getenv("MODEL_PATH", "model/sentinelai-isolation-forest.joblib"))
+SERVICE_API_KEY = os.getenv("AI_SERVICE_API_KEY", "")
+
+
+def require_service_key(x_sentinel_service_key: str | None = Header(default=None)) -> None:
+    if len(SERVICE_API_KEY) < 32:
+        raise HTTPException(status_code=503, detail="AI service authentication is not configured.")
+    if not x_sentinel_service_key or not hmac.compare_digest(
+        x_sentinel_service_key.encode("utf-8"), SERVICE_API_KEY.encode("utf-8")
+    ):
+        raise HTTPException(status_code=401, detail="Invalid service credentials.")
 
 app = FastAPI(
     title="SentinelAI - AI Anomaly Service",
@@ -119,7 +130,7 @@ def health_check() -> dict[str, Any]:
 
 
 @app.post("/predict", response_model=PredictionResponse)
-def predict(request: PredictionRequest) -> PredictionResponse:
+def predict(request: PredictionRequest, _: None = Depends(require_service_key)) -> PredictionResponse:
     model = load_model()
     if model is None:
         return PredictionResponse(
@@ -152,7 +163,7 @@ def predict(request: PredictionRequest) -> PredictionResponse:
 
 
 @app.post("/train", response_model=TrainResponse)
-def train(request: TrainRequest) -> TrainResponse:
+def train(request: TrainRequest, _: None = Depends(require_service_key)) -> TrainResponse:
     if len(request.events) < 20:
         raise HTTPException(status_code=400, detail="At least 20 baseline events are required.")
 
