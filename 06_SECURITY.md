@@ -28,7 +28,7 @@ At minimum, the platform will implement:
 - `/predict` and `/train` require a shared service credential checked with constant-time comparison; missing configuration fails closed.
 - Docker Compose binds the AI service's diagnostic host port to `127.0.0.1`; backend-to-AI traffic uses the private Compose network.
 - Azure Container Apps configuration keeps AI ingress internal and injects the service credential through managed secrets.
-- FastAPI is upgraded to a release beyond the fixed version for GHSA-f96h-pmfr-66vw / CVE-2024-47874 and GHSA-f56c-v883-vx8r / CVE-2026-155328.
+- FastAPI is upgraded from 0.111.0 to 0.170.9, moving the resolved Starlette dependency beyond the fixed version for CVE-2024-47874. The AI service currently accepts JSON requests rather than multipart forms, so the known CVE exploit path was not exposed by its present routes; the outdated dependency was still removed.
 - CI runs a Python dependency audit in addition to the existing frontend npm audit.
 
 ## Remaining Security Hardening
