@@ -38,7 +38,8 @@ The platform is designed as analyst decision support. It does not autonomously b
 
 - **Layered backend:** Spring Boot services coordinate ingestion, rule evaluation, AI service calls, risk scoring, and alert/incident workflows.
 - **Explainable risk model:** Deterministic rule/severity signals remain a floor; an AI anomaly signal contributes when available.
-- **Resilience boundary:** The backend AI client has connection/read timeouts and deterministic fallback behaviour when the inference service is unavailable.
+- **Resilience boundary:** The backend AI client has connection/read timeouts, a shared service credential, and deterministic fallback behaviour when inference is unavailable.
+- **Private AI boundary:** The AI service is reachable by the backend over the Compose network; its host port is bound to loopback for local diagnostics, and `/predict` plus `/train` require the internal service credential.
 - **Role-based access:** JWT authentication and ADMIN, ANALYST, and VIEWER roles are part of the API design.
 - **Synthetic demo data:** The public walkthrough is isolated from the real API and does not require cloud infrastructure.
 
@@ -75,7 +76,7 @@ These values demonstrate that the components are connected and the workflow exec
    ```powershell
    Copy-Item .env.example .env
    ```
-3. Replace the example `DB_PASSWORD` and `JWT_SECRET` with local-only values. Never commit `.env`.
+3. Replace `DB_PASSWORD`, `JWT_SECRET`, and `AI_SERVICE_API_KEY` with strong local-only values (use at least 32 random characters for the two secrets). Never commit `.env`.
 4. Build and start the services:
    ```bash
    docker compose up --build -d
