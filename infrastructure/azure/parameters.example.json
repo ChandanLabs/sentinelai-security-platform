@@ -11,6 +11,7 @@
     "aiImage": { "value": "replace-with-acr-login-server/sentinel-ai:latest" },
     "frontendImage": { "value": "" },
     "jwtSecret": { "value": "DO-NOT-COMMIT" },
+    "aiServiceApiKey": { "value": "DO-NOT-COMMIT" },
     "frontendOrigin": { "value": "http://localhost:3000" }
   }
 }
