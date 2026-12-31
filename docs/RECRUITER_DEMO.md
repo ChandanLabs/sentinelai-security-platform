@@ -8,6 +8,12 @@ The public landing page and interactive demo explain SentinelAI without requirin
 - `/demo` — interactive walkthrough with synthetic event records, severity filters, risk explanations, and sample scenario insertion.
 - `/login` and `/dashboard` — authenticated application routes retained for local full-stack operation.
 
+## Animated product walkthrough
+
+The landing page includes a guided, autoplaying product walkthrough with pause, resume, replay, and direct step selection. An animated cursor moves through four illustrative analyst actions: event ingestion, deterministic rule detection, risk analysis, and incident response. The walkthrough is a UI animation, not a screen recording or live session.
+
+In `/demo`, generating a synthetic event advances through the five visual pipeline stages before adding the sample record to the browser-local event stream. Scenario changes and reset cancel any in-progress animation. This remains a client-side simulation and does not invoke backend processing.
+
 ## Demo data boundary
 The demo route is client-side only. Its records, severity labels, risk values, rule explanations, and scenario actions are synthetic. They are not sent to Spring Boot, FastAPI, PostgreSQL, or any external system. Sample risk values are illustrative and are not output from the Isolation Forest model or production risk-scoring service.
 
