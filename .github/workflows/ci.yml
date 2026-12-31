@@ -41,6 +41,8 @@ jobs:
         run: |
           pip install pip-audit
           pip-audit -r requirements.txt
+      - name: Test AI service authentication
+        run: python -m unittest discover -v
       - name: Compile Python sources
         run: python -m compileall -q .
 
