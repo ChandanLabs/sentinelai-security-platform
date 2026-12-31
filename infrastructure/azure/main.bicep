@@ -18,6 +18,9 @@ param frontendImage string = ''
 @secure()
 @description('JWT signing secret. Use a unique random value in deployment secrets.')
 param jwtSecret string
+@secure()
+@description('Shared credential used only between the backend and private AI service.')
+param aiServiceApiKey string
 @description('Public frontend origin used by backend CORS.')
 param frontendOrigin string = 'http://localhost:3000'
 
@@ -193,6 +196,10 @@ resource backend 'Microsoft.App/containerApps@2025-02-02-preview' = {
           name: 'jwt-secret'
           value: jwtSecret
         }
+        {
+          name: 'ai-service-api-key'
+          value: aiServiceApiKey
+        }
       ]
     }
     template: {
@@ -211,6 +218,7 @@ resource backend 'Microsoft.App/containerApps@2025-02-02-preview' = {
             { name: 'DB_USER', value: postgresAdminUser }
             { name: 'DB_PASSWORD', secretRef: 'postgres-password' }
             { name: 'JWT_SECRET', secretRef: 'jwt-secret' }
+            { name: 'AI_SERVICE_API_KEY', secretRef: 'ai-service-api-key' }
             { name: 'JWT_EXPIRATION_MS', value: '900000' }
             { name: 'JWT_REFRESH_EXPIRATION_MS', value: '604800000' }
             { name: 'AI_SERVICE_URL', value: 'http://${aiName}' }
@@ -250,12 +258,21 @@ resource ai 'Microsoft.App/containerApps@2025-02-02-preview' = {
         targetPort: 8000
         transport: 'http'
       }
+      secrets: [
+        {
+          name: 'ai-service-api-key'
+          value: aiServiceApiKey
+        }
+      ]
     }
     template: {
       containers: [
         {
           name: 'ai-service'
           image: aiImage
+          env: [
+            { name: 'AI_SERVICE_API_KEY', secretRef: 'ai-service-api-key' }
+          ]
           resources: {
             cpu: 0.5
             memory: '1Gi'
