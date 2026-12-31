@@ -20,11 +20,13 @@ public class AiServiceClient {
     public AiServiceClient(
             RestClient.Builder builder,
             ObjectMapper mapper,
-            @Value("${ai.service.url:http://localhost:8000}") String baseUrl) {
+            @Value("${ai.service.url:http://localhost:8000}") String baseUrl,
+            @Value("${ai.service.api-key}") String serviceApiKey) {
         SimpleClientHttpRequestFactory requestFactory = new SimpleClientHttpRequestFactory();
         requestFactory.setConnectTimeout(Duration.ofSeconds(2));
         requestFactory.setReadTimeout(Duration.ofSeconds(5));
-        this.client = builder.requestFactory(requestFactory).baseUrl(baseUrl).build();
+        this.client = builder.requestFactory(requestFactory).baseUrl(baseUrl)
+                .defaultHeader("X-Sentinel-Service-Key", serviceApiKey).build();
         this.mapper = mapper;
     }
 
