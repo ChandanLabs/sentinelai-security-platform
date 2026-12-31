@@ -23,7 +23,9 @@ SERVICE_API_KEY = os.getenv("AI_SERVICE_API_KEY", "")
 def require_service_key(x_sentinel_service_key: str | None = Header(default=None)) -> None:
     if len(SERVICE_API_KEY) < 32:
         raise HTTPException(status_code=503, detail="AI service authentication is not configured.")
-    if not x_sentinel_service_key or not hmac.compare_digest(x_sentinel_service_key, SERVICE_API_KEY):
+    if not x_sentinel_service_key or not hmac.compare_digest(
+        x_sentinel_service_key.encode("utf-8"), SERVICE_API_KEY.encode("utf-8")
+    ):
         raise HTTPException(status_code=401, detail="Invalid service credentials.")
 
 app = FastAPI(
